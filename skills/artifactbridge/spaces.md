@@ -311,6 +311,36 @@ follow later changes to the agent or the room.
   proposal. Report the outcome and the limit in the Room, and suggest that a
   member asks their own agent to make the proposal (section 12).
 
+### Generic container task with CLI Space pull
+
+When a generic container assignment runs with CLI Space pull enabled
+(`abGenericContainer.spacePullCliEnabled`), the harness pulls the Space into
+`space/` with `artifactbridge spaces pull` before the first model step and uses
+one ordinary requester-owned `afb_` assignment token for the pull and the
+model's ArtifactBridge tools.
+
+- **Opening context.** Read `space/index.md` first, check `space/manifest.json`
+  for versions and digests, and use the session-discovered skills under
+  `space/skills/` that match the task. Do not expect delegation Space or skill
+  reads at bootstrap.
+- **Public MCP tool contracts.** The eleven ArtifactBridge tools use the
+  ordinary public `/mcp` contracts of the same names and require exact IDs
+  (`space_id`, `room_id`, `document_id`, `slug`) from the opening context,
+  limited to the role's admitted tool subset. `artifactbridge_record_outcome_review`
+  and configured GitHub read tools remain task-bound. A `question` event still
+  pauses for human input-wait instead of posting directly through public MCP.
+- **Principal and execution limits.** The ordinary token uses the verified
+  requester's workspace permissions, expires at the assignment execution
+  deadline, and is revoked on release; it never appears in prompts, tool output,
+  errors, or logs. A shell-disabled role keeps its allowed file-reading and
+  ArtifactBridge tools; executable (`0755`) pulled skill files never grant shell
+  or script execution.
+- **Safe failure and handoff.** Human-only review, approval, and consent gates
+  stay in the ArtifactBridge app; report the refusal and exact app handoff. Do
+  not invent unsupported idempotency fields. After an `unknown` write outcome,
+  read current state before deciding whether to repeat; never retry blindly and
+  never fall back to delegation content reads or another credential.
+
 ## 10. Your own agent in a room that starts from a space
 
 `artifactbridge_read_room_context` returns `room_space_pointer` only when your
