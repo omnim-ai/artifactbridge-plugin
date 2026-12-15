@@ -525,6 +525,34 @@ when your person asks for it.
     `internet: "open"` and `tool_installs: "governed"`. Every member who can
     use the agent sees it; only the owner sees `runtime_policy`. It does not
     say whether the workspace allows autonomous mode now.
+- **Workspace kill switch.** `artifactbridge_workspace_autonomous_mode`
+  reads or sets autonomous runs for the whole workspace. `autonomous_allowed:
+  true` allows them; `false` turns them off: the next new attempt runs
+  without shell, internet or installs, whatever the agent's runtime
+  settings. It affects the next job only: an attempt that already runs keeps
+  its settings, and the saved runtime settings do not change. Change it only
+  when your person asks.
+  - **Read.** Omit `autonomous_allowed`. Any member gets
+    `autonomous_allowed`, `can_manage` (you may set it), `changed_by` and
+    `changed_at` (`null` until the first change).
+  - **Set.** Send `autonomous_allowed: true` or `false`. It needs the OAuth
+    sign-in of a workspace owner or admin. An `afb_` agent token or an
+    agent-marked OAuth session gets `human_autonomous_mode_required`: ask
+    your person to change it in Settings or in their own signed-in session.
+    Do not switch credentials, automate the browser or call a private
+    endpoint.
+  - **Refusals.** A refused set changes nothing. `forbidden`: you are not an
+    owner or admin (or no longer a member); tell your person.
+    `workspace_busy`: retryable; send the same arguments again.
+    `workspace_deleting`: the workspace is being deleted; stop.
+    `unavailable`: the server has no kill switch; the person uses Settings.
+    `changed: false` is not a refusal: the switch already had that value and
+    nothing was written.
+  - **Verify.** With `verification: "verified"`, the result is the value read
+    back after the save. With `"unavailable"`, it was saved but not read back:
+    read again without `autonomous_allowed`. Report the read-back
+    `autonomous_allowed`, `changed_by` and `changed_at`, not the value you
+    sent, and check `can_manage` before you offer a change.
 - **Saved and verified.** The result always has `agent_id`. With
   `configuration_verification: "verified"`, `agent` is the saved
   configuration, read back now. With `"unavailable"` (`agent: null`), the
