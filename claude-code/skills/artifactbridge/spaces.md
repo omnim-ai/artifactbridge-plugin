@@ -520,6 +520,11 @@ when your person asks for it.
   - **Verify.** The result's `runtime_policy` is the saved settings with
     the new `revision`. Read the agent again with `artifactbridge_list_agents`
     and `agent_id` and report those values, not the ones you sent.
+  - **Autonomous flag.** `fixed.autonomous` in `artifactbridge_list_agents`
+    is `true` only when the saved settings have `shell: true`,
+    `internet: "open"` and `tool_installs: "governed"`. Every member who can
+    use the agent sees it; only the owner sees `runtime_policy`. It does not
+    say whether the workspace allows autonomous mode now.
 - **Saved and verified.** The result always has `agent_id`. With
   `configuration_verification: "verified"`, `agent` is the saved
   configuration, read back now. With `"unavailable"` (`agent: null`), the
