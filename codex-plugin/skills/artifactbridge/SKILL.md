@@ -50,7 +50,8 @@ See [Working contract](#working-contract--always-follow).
   governance boundary.
 - [spaces](./spaces.md) — only for a space pointer or Space delegation:
   read first, follow description, match skills, switch; no folder fallback.
-  Agent create/edit: section 13.
+  Agent create/edit, runtime settings (`shell`, `internet`, `tool_installs`,
+  `approved_tools`; readiness gate, refusals, verify): section 13.
 
 ## Tool surface
 
@@ -329,10 +330,8 @@ install a skill, diagnose the bridge, or capture a local file:
 
 **Installed vs session-only loading:** `artifactbridge skills install` makes a
 skill persistent and auto-discovered in future sessions (native skill dirs,
-plus the Codex context block). `artifactbridge_read_skill` loads skill content
-for the current session only; nothing lands on disk. Prefer
-`artifactbridge_read_skill` for a one-off task; install when the human wants
-the skill available from now on.
+plus the Codex context block). `artifactbridge_read_skill` loads it for this
+session only; use it for a one-off task.
 
 **Auth and teardown are human decisions:** never run these `artifactbridge`
 commands unless the human explicitly asks: `login`, `logout`, `uninstall`,

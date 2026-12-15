@@ -485,6 +485,41 @@ when your person asks for it.
   the list, an empty list or a repeated name gets `tool_subset_invalid` and
   nothing is saved. `artifactbridge_list_agents` shows the owner the saved
   `tool_subset` (`null`: every tool).
+- **Runtime settings.** The owner sets them with `artifactbridge_update_agent`
+  (OAuth only; an `afb_` token gets `human_agent_configuration_required`, a
+  non-owner `agent_owner_required`, before anything is written). First read
+  `runtime_policy.revision` with `artifactbridge_list_agents` and `agent_id`
+  (`null`: send `"0"`). Send `runtime_policy` with `version: 1` and that
+  `runtime_policy_revision`, alone in its update. The sent object replaces
+  the saved one: a missing `shell` is `false`, a missing `internet` or
+  `tool_installs` is `"off"`. Fields: `shell` (`true` gives shell access),
+  `internet` (`"off"` or `"open"`), `tool_installs` (`"off"` or
+  `"governed"`: the agent asks before it installs a package) and
+  `approved_tools` (0 to 50 `{manager: "npm"|"pypi", name, version_range?}`,
+  each manager and name once; these install with no question).
+  - **Readiness gate.** `shell: true`, `internet: "open"`,
+    `tool_installs: "governed"` and a non-empty `approved_tools` save only
+    while the deployment is ready (the ArtifactBridge container is bound, has
+    the shared model and an approved image). Otherwise the save is refused
+    `runtime_policy_autonomous_unavailable` and nothing changes; tell your
+    person, do not retry in a loop.
+  - **Shell first (R3).** `internet: "open"` or `tool_installs: "governed"`
+    without `shell: true` is refused `runtime_policy_invalid`, and the
+    message names the field. Send `shell: true` or set that field to `"off"`.
+  - **Other refusals.** `runtime_policy_invalid` names a bad field (never its
+    value); `runtime_policy_unknown_field`: remove the field;
+    `runtime_policy_revision_stale`: read the agent again, then ask before
+    you send. A refused save saves nothing.
+  - **Recipes.** Autonomous: `artifactbridge_update_agent {agent_id,
+    runtime_policy: {version: 1, shell: true, internet: "open",
+    tool_installs: "governed", approved_tools: [{manager: "npm", name:
+    "prettier"}]}, runtime_policy_revision: "3"}`. Back to safe:
+    `artifactbridge_update_agent {agent_id, runtime_policy: {version: 1,
+    shell: false, internet: "off", tool_installs: "off", approved_tools:
+    []}, runtime_policy_revision: "4"}`.
+  - **Verify.** The result's `runtime_policy` is the saved settings with
+    the new `revision`. Read the agent again with `artifactbridge_list_agents`
+    and `agent_id` and report those values, not the ones you sent.
 - **Saved and verified.** The result always has `agent_id`. With
   `configuration_verification: "verified"`, `agent` is the saved
   configuration, read back now. With `"unavailable"` (`agent: null`), the
