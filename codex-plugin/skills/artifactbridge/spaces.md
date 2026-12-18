@@ -449,12 +449,14 @@ when your person asks for it.
   harness option is advisory: it does not mean that an executor is online or
   free now. With a requirement, tasks run only where that harness is
   connected. `ab_container` is the ArtifactBridge container. It appears in the
-  harness options only after a workspace admin registers it and adds it to
-  the pool (Settings > Executors). Registration and pool consent are
-  human-only: an agent never registers or consents, and tells its person when
-  the option is missing. `ab_coding` (the retired Coding container) is never
-  offered, and a new pin to it is refused with `harness_unavailable`; an
-  agent already pinned to it keeps the pin, which can be cleared.
+  harness options only after a workspace owner or admin registers it and adds
+  it to the pool. A person's own signed-in owner or admin session can do this
+  with `artifactbridge_set_up_autonomous_container` (below) or in Settings >
+  Executors. An `afb_` agent token or an agent OAuth grant is refused: tell
+  your person when the option is missing. `ab_coding` (the retired Coding
+  container) is never offered, and a new pin to it is refused with
+  `harness_unavailable`; an agent already pinned to it keeps the pin, which
+  can be cleared.
 - **Create.** `artifactbridge_create_agent` takes `name` (1 to 80 characters),
   `fixed_space_id`, a new UUID `idempotency_key`, and optionally
   `description` (at most 2000 characters) and `required_harness`. CLI:
@@ -561,18 +563,21 @@ when your person asks for it.
     `pool_consent` and the not-ready `reason`.
   - **Set up.** Only when your person asks. It needs the OAuth sign-in of a
     workspace owner or admin. First `action: "register"` (outside the pool;
-    `created: false` returns the existing one). Then tell your person that
-    pooled work runs in an ArtifactBridge-run container, and only after they
-    agree send `action: "join", acknowledged: true`. `slots` is 1 or 2
-    (default 1).
+    a live container is reused: `created: false` returns it). Then tell your
+    person that pooled work runs in an ArtifactBridge-run container, and only
+    after they agree send `action: "join", acknowledged: true`.
+  - **Limits.** At most one Autonomous container joins the pool; a join
+    while another is pooled gets `conflict`. `slots` is 1 or 2 (default 1).
+    Work needs the workspace's weekly agent credits and a ready deployment
+    (model and approved image); otherwise register or join gets
+    `autonomous_container_not_ready`, which names what is missing.
   - **Handoff.** An `afb_` agent token or an agent-marked OAuth session gets
     `human_container_setup_required` before anything is written: ask your
     person to run it in their own signed-in session or in Settings >
     Executors. `forbidden`: not an owner or admin. Do not switch credentials.
-  - **Retry.** After a lost or failed register or join, call `status` before
-    you retry. `autonomous_container_not_ready` names what is missing; tell
-    your person, do not retry in a loop. `conflict`: another container is
-    already in the pool.
+  - **Retry.** After a lost or failed register or join, call `action:
+    "status"` before you retry. For `autonomous_container_not_ready`, tell
+    your person; do not retry in a loop.
   - **Verify.** Read `artifactbridge_list_agents`: an Autonomous agent reads
     `requiredHarnessAvailable: true` and `blockers: []`.
 - **Saved and verified.** The result always has `agent_id`. With

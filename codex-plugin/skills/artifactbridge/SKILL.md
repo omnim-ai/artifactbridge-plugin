@@ -50,8 +50,7 @@ See [Working contract](#working-contract--always-follow).
   governance boundary.
 - [spaces](./spaces.md) — only for a space pointer or Space delegation:
   read first, follow description, match skills, switch; no folder fallback.
-  Agent create/edit, runtime settings (`shell`, `internet`, `tool_installs`,
-  `approved_tools`; readiness gate, refusals, verify): section 13.
+  Agent create/edit, runtime settings, Autonomous container set-up: section 13.
 
 ## Tool surface
 
