@@ -553,6 +553,28 @@ when your person asks for it.
     read again without `autonomous_allowed`. Report the read-back
     `autonomous_allowed`, `changed_by` and `changed_at`, not the value you
     sent, and check `can_manage` before you offer a change.
+- **Autonomous container.** An Autonomous agent needs the workspace's
+  Autonomous container: the ArtifactBridge-run worker that runs its tasks.
+  Use `artifactbridge_set_up_autonomous_container` with `action`.
+  - **Status.** `action: "status"`: any member gets `container` (`null`: none
+    yet), its `slots` and `readiness.ready`. An owner or admin also gets
+    `pool_consent` and the not-ready `reason`.
+  - **Set up.** Only when your person asks. It needs the OAuth sign-in of a
+    workspace owner or admin. First `action: "register"` (outside the pool;
+    `created: false` returns the existing one). Then tell your person that
+    pooled work runs in an ArtifactBridge-run container, and only after they
+    agree send `action: "join", acknowledged: true`. `slots` is 1 or 2
+    (default 1).
+  - **Handoff.** An `afb_` agent token or an agent-marked OAuth session gets
+    `human_container_setup_required` before anything is written: ask your
+    person to run it in their own signed-in session or in Settings >
+    Executors. `forbidden`: not an owner or admin. Do not switch credentials.
+  - **Retry.** After a lost or failed register or join, call `status` before
+    you retry. `autonomous_container_not_ready` names what is missing; tell
+    your person, do not retry in a loop. `conflict`: another container is
+    already in the pool.
+  - **Verify.** Read `artifactbridge_list_agents`: an Autonomous agent reads
+    `requiredHarnessAvailable: true` and `blockers: []`.
 - **Saved and verified.** The result always has `agent_id`. With
   `configuration_verification: "verified"`, `agent` is the saved
   configuration, read back now. With `"unavailable"` (`agent: null`), the
