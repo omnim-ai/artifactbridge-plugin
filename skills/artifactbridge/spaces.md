@@ -580,6 +580,31 @@ when your person asks for it.
     your person; do not retry in a loop.
   - **Verify.** Read `artifactbridge_list_agents`: an Autonomous agent reads
     `requiredHarnessAvailable: true` and `blockers: []`.
+  - **CLI.** The same set-up runs in a person's terminal. Prerequisites: a
+    workspace owner or admin, signed in as themselves with `artifactbridge
+    login`. `--workspace` picks the workspace (default: the selected one).
+    - `artifactbridge containers list`: the workspace's container workers
+      with kind, cohort (the generic cohort is the Autonomous container),
+      pool, state and readiness. Readiness the server did not compute is
+      `unknown`, never ready.
+    - `artifactbridge containers add-autonomous`: adds the Autonomous
+      container out of the pool, or reuses the live one (`created: false`).
+      Without `--acknowledged` it changes nothing more, prints the pool
+      disclosure and the join command (`next_command`).
+    - `artifactbridge containers join-autonomous --acknowledged`: joins it
+      to the pool. Send `--acknowledged` (here or on `add-autonomous`) only
+      after your person agrees to the disclosure. `--slots` is 1 or 2.
+    - **Refusals.** Nothing is changed. The CLI refuses before any request
+      an `afb_` token (`human_required`), a process an agent started
+      (`agent_origin_forbidden`) and a wake session without a person
+      (`wake_session_forbidden`); the server refuses an agent credential
+      (`agent_decision_forbidden`) and a non-owner or non-admin
+      (`forbidden`). The CLI never switches to another sign-in. Hand off:
+      your person runs the command in their own terminal with their own
+      sign-in, or uses Settings > Executors.
+    - **Lost answer.** `outcome_unknown` (or a server error) means the change
+      may or may not be saved. Run `artifactbridge containers list` before
+      you retry; retry only what it shows is missing.
 - **Saved and verified.** The result always has `agent_id`. With
   `configuration_verification: "verified"`, `agent` is the saved
   configuration, read back now. With `"unavailable"` (`agent: null`), the
